@@ -1,0 +1,85 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+enum Role{
+  ADMIN
+  CUSTOMER
+
+}
+
+model Admin { 
+  id Int @id @default(autoincrement())
+  username String @unique
+  password String
+  role  Role @default(ADMIN)  
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  
+  @@map("Admins") //ini nama tabel
+}
+
+model Customer { 
+  id Int @id @default(autoincrement())
+  username String @unique
+  password String
+  no_telp String 
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  transaksi Transaction[]
+  payment payment[]
+  
+  @@map("Customers") 
+}
+
+
+model Product {
+  id Int @id @default(autoincrement())
+  name String 
+  category String 
+  price String 
+  stok String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  payment payment []
+
+  @@map("products")
+}
+
+
+model Transaction {
+  id Int @id @default(autoincrement())
+  jumlah  String
+  metode_pembayaran String
+  tanggal_transaksi DateTime @default(now())
+  customerID  Int
+  customer Customer @relation(fields: [customerID],references: [id])
+  payment payment[]
+
+  @@map("Transactions")
+
+}
+
+model payment {
+  id Int @id @default(autoincrement())
+  status String
+  customerID Int
+  customer Customer @relation(fields: [customerID],references: [id] )
+  productID Int
+  product Product @relation(fields: [productID],references: [id] )
+  transactionID Int
+  transaction Transaction @relation(fields: [transactionID],references: [id]) 
+
+  
+}
