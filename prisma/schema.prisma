@@ -50,6 +50,7 @@ model Product {
   category String 
   price String 
   stok String
+  image String
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   payment payment []

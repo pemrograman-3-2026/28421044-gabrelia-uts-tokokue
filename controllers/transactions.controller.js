@@ -1,127 +1,57 @@
 import { prisma } from '../lib/prisma.js'
 
 
-export const createTransaction = async (req, res) => {
-  try {
-    const { jumlah, metode_pembayaran, customerID } = req.body
+export const create = async (req,res) => {
+    const body = req.body
 
-    if (!jumlah || !metode_pembayaran || !customerID) {
-      return res.status(400).json({
-        message: 'Semua field wajib diisi'
-      })
+    await prisma.transaction.create({
+        data : {
+            id: body.id,
+            jumlah : body.jumlah,
+            metode_pembayaran : body.metode_pembayaran,
+            tanggal_transaksi: body.tanggal_transaksi,
+            customerID: body.customerID
+        }
     }
+    )
 
-
-    const customer = await prisma.customer.findUnique({
-      where: { id: Number(customerID) }
+    return res.json ({
+        message : "transactions terdaftar"
     })
-
-    if (!customer) {
-      return res.status(404).json({
-        message: 'Customer tidak ditemukan'
-      })
-    }
-
-    const transaction = await prisma.transaction.create({
-      data: {
-        jumlah,
-        metode_pembayaran,
-        customerID: Number(customerID)
-      }
-    })
-
-    return res.json({
-      message: 'Transaction berhasil dibuat',
-      data: transaction
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
 }
 
 export const getAllTransaction = async (req, res) => {
-  try {
-    const transactions = await prisma.transaction.findMany({
-      include: {
-        customer: true,
-        payments: true
-      }
-    })
+    const data = await prisma.transaction.findMany({})
 
-    return res.json({
-      message: 'Data transaction berhasil diambil',
-      data: transactions
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
+    res.json(data)
 }
 
-export const getTransactionById = async (req, res) => {
-  try {
-    const { id } = req.params
 
-    const transaction = await prisma.transaction.findUnique({
-      where: { id: Number(id) },
-      include: {
-        customer: true,
-        payments: true
-      }
+export const gettransactionsByID = async (req, res) => {
+
+    const id = req.params.id
+
+    const data = await prisma.transaction.findUnique({
+        where: {
+            id: Number(id)
+        }
     })
-
-    if (!transaction) {
-      return res.status(404).json({
-        message: 'Transaction tidak ditemukan'
-      })
-    }
-
-    return res.json({
-      message: 'Detail transaction',
-      data: transaction
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
+    res.json(data)
 }
 
 export const updateTransaction = async (req, res) => {
-  try {
-    const { id } = req.params
-    const { jumlah, metode_pembayaran } = req.body
+    const id = Number (req.params.id)
 
-    const transaction = await prisma.transaction.update({
-      where: { id: Number(id) },
-      data: {
-        jumlah: jumlah ? Number(jumlah) : undefined,
-        metode_pembayaran
-      }
+    await prisma.transaction.update({
+        where:{
+            id: id
+        },
+        data: req.body
     })
-
-    return res.json({
-      message: 'Transaction berhasil diupdate',
-      data: transaction
+    res.json({
+        message: 'Data was updated successfully'
     })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
 }
-
 
 export const deleteTransaction = async (req, res) => {
   try {

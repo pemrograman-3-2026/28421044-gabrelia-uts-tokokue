@@ -32,6 +32,7 @@ export const registerCustomer = async (req, res) => {
       }
     })
 
+
     return res.json({
       message: 'Register Successfully',
       data: {
@@ -92,4 +93,10 @@ export const loginCustomer = async (req, res) => {
       message: 'Server Error'
     })
   }
+}
+
+export const getAllcustomer = async (req, res) => {
+    const data = await prisma.customer.findMany({})
+
+    res.json(data)
 }

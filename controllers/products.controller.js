@@ -1,110 +1,63 @@
 import { prisma } from '../lib/prisma.js'
+import {title} from 'process'
+import { existsSync, unlinkSync } from "fs"
 
+const removeFilesFromStatic = async (filename) => {
+   existsSync(`./uploads/${filename}`) && unlinkSync(`./uploads/${filename}`);
+}
 
-export const createProduct = async (req, res) => {
-  try {
-    const { name, category, price, stok } = req.body
+export const create = async (req,res) => {
+    const filename = req.file.filename
+    const body = req.body
 
-    if (!name || !category || !price || !stok) {
-      return res.status(400).json({
-        message: 'Semua field wajib diisi'
-      })
+    await prisma.product.create({
+        data : {
+            name : body.name,
+            category : body.category,
+            price: body.price,
+            stok: body.stok,
+            image: filename
+        }
     }
+    )
 
-    const product = await prisma.product.create({
-      data: {
-        name,
-        category,
-        price,
-        stok
-      }
+    return res.json ({
+        message : "products terdaftar"
     })
-
-    return res.json({
-      message: 'Product berhasil dibuat',
-      data: product
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
 }
 
 export const getAllProduct = async (req, res) => {
-  try {
-    const products = await prisma.product.findMany()
+    const data = await prisma.product.findMany({})
 
-    return res.json({
-      message: 'Data product berhasil diambil',
-      data: products
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
+    res.json(data)
 }
 
-export const getProductById = async (req, res) => {
-  try {
-    const { id } = req.params
 
-    const product = await prisma.product.findUnique({
-      where: { id: Number(id) }
+export const getProductByID = async (req, res) => {
+
+    const id = req.params.id
+
+    const data = await prisma.product.findUnique({
+        where: {
+            id: Number(id)
+        }
     })
-
-    if (!product) {
-      return res.status(404).json({
-        message: 'Product tidak ditemukan'
-      })
-    }
-
-    return res.json({
-      message: 'Detail product',
-      data: product
-    })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
+    res.json(data)
 }
 
-export const updateProduct = async (req, res) => {
-  try {
-    const { id } = req.params
-    const { name, category, price, stok } = req.body
+export const updateProduct= async (req, res) => {
+    const id = Number (req.params.id)
 
-    const product = await prisma.product.update({
-      where: { id: Number(id) },
-      data: {
-        name,
-        category,
-        price: price ? Number(price) : undefined,
-        stok: stok ? Number(stok) : undefined
-      }
+    await prisma.product.update({
+        where:{
+            id: id
+        },
+        data: req.body
     })
-
-    return res.json({
-      message: 'Product berhasil diupdate',
-      data: product
+    res.json({
+        message: 'Data was updated successfully'
     })
-
-  } catch (error) {
-    console.log(error)
-    return res.status(500).json({
-      message: 'Server Error'
-    })
-  }
 }
-
 
 export const deleteProduct = async (req, res) => {
   try {
@@ -115,7 +68,7 @@ export const deleteProduct = async (req, res) => {
     })
 
     return res.json({
-      message: 'Product berhasil dihapus'
+      message: 'product berhasil dihapus'
     })
 
   } catch (error) {

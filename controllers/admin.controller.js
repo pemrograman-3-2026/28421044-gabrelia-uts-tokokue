@@ -25,7 +25,6 @@ export const register = async (req, res) => {
             password: hashPassword
         }
     })
-
     return res.json({
         message: 'Register Successfully'
     })
@@ -55,6 +54,19 @@ export const login = async (req, res) => {
             message:'Incorrect Password'
         })
     }
+
+    const dataSession = JSON.stringify({
+        username,
+        role: isUsernameExist.role
+    })
+
+    res.cookie('user', dataSession,{
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 1000 * 60 * 60 * 24 * 7
+    })
 
     return res.json ({
         message: 'Login Successfully',
